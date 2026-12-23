@@ -1,1 +1,50 @@
+# Anthill
+
 Anthill is a Scala project for building an agent that can use multiple inference providers.
+The first version runs a small HTTP server. It makes no inference requests and needs no API keys.
+
+## Run locally
+
+Install Docker with BuildKit, GNU Make, and curl. Run the following commands from the repository root.
+Docker supplies Java, Scala CLI, and all Scala tooling. The first build downloads the images and dependencies.
+
+```sh
+make run
+```
+
+Once Ember starts, use a second terminal to query the server.
+
+```sh
+make health
+# ok
+
+curl -i http://127.0.0.1:3000/health
+```
+
+The server listens on the host's loopback interface. To change the host port, use
+`make run PORT=4000` and `make health PORT=4000`. Press Ctrl+C in the server terminal to stop it.
+
+## Development
+
+Run **`make precommit`** before committing. Review the formatted files before staging them.
+Use **`make check`** for the same validation without rewriting source files.
+Neither command stages files or creates a commit.
+
+| Command | What it does |
+| --- | --- |
+| `make tools` | Build the Scala CLI development image. |
+| `make fmt` | Format Scala code with Scalafmt. |
+| `make fmt-check` | Fail if any Scala files need formatting. |
+| `make lint` | Compile application and test sources with strict warnings, including unused code and discarded values. |
+| `make test` | Run the MUnit Cats Effect suite and fail if no tests run. |
+| `make build` | Package the application and build the `anthill:local` runtime image. |
+| `make smoke` | Build and start an isolated container on a temporary port, check the health response, then stop it. |
+| `make check` or `make` | Check formatting, lint, test, build and smoke-test. |
+| `make precommit` | Apply formatting, then run all checks. |
+
+Scala CLI directives live in [project.scala](project.scala). Production and test sources use
+matching package paths under `src/main/scala` and `src/test/scala`. The [project documentation](docs/README.md)
+explains the HTTP contract, lifecycle and build.
+
+Local Docker options can go in the ignored `Makefile.local`. Use `TOOL_ARGS` for development
+containers and `BUILD_ARGS` for the application build. Keep credentials out of Make variables and logs.

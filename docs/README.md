@@ -1,3 +1,33 @@
-# Anthill documentation
+# How Anthill works
 
-This directory describes how Anthill works and why we made key design decisions.
+## What the server does today
+
+`GET /health` returns HTTP 200 with the two-byte body `ok` and the content type
+`text/plain; charset=UTF-8`. This is a liveness check. It tells a caller that the HTTP
+server can handle a request. It makes no promises about external services.
+
+Unmatched requests return HTTP 404. There are no provider integrations yet.
+
+## Where a request goes
+
+1. [Main](../src/main/scala/agent/anthill/Main.scala) starts the http4s Ember server on container port 3000.
+   Cats Effect manages the server as a resource. When the application shuts down, it releases the server.
+2. [HealthRoutes](../src/main/scala/agent/anthill/http/HealthRoutes.scala) matches the HTTP method and path.
+   It leaves other requests unhandled so future routes can be combined with it.
+3. After routing, `orNotFound` turns an unmatched request into a 404 response.
+   http4s uses FS2 streams to carry request and response bodies.
+
+The root package `agent.anthill` follows the reverse of the project domain, `anthill.agent`.
+The [route tests](../src/test/scala/agent/anthill/http/HealthRoutesSuite.scala) exercise requests
+in memory. The Docker smoke test covers packaging, startup, port forwarding and a real HTTP response.
+
+## Build and runtime
+
+The [Dockerfile](../Dockerfile) runs Scala CLI on the Temurin 25 JDK and Ubuntu 26.04 LTS.
+The build copies only the project directives and main sources, then produces a single application JAR.
+The runtime uses the corresponding JRE image and runs as UID and GID 10001.
+The Make targets drop Linux capabilities, prevent privilege escalation, and use a read-only
+root filesystem with temporary storage at `/tmp`.
+
+When updating the toolchain, check current stable releases, refresh the image digests and Scala CLI
+artifact checksum, and run `make check`. The pins make updates deliberate and need periodic review.

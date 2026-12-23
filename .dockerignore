@@ -1,0 +1,5 @@
+*
+!project.scala
+!src/
+**/.scala-build/
+**/.bsp/

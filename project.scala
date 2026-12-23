@@ -1,0 +1,11 @@
+//> using scala 3.10.1
+//> using jvm system
+//> using options -deprecation -feature -unchecked -Wunused:all -Wvalue-discard -Werror
+
+//> using dep org.typelevel::cats-effect:3.7.1
+//> using dep co.fs2::fs2-core:3.16.0
+//> using dep org.http4s::http4s-ember-server:0.23.39
+//> using dep org.http4s::http4s-dsl:0.23.39
+//> using dep org.slf4j:slf4j-simple:2.0.20
+
+//> using test.dep org.typelevel::munit-cats-effect:2.2.1
