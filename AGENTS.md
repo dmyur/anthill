@@ -1,1 +1,42 @@
 # Agent instructions
+
+## Collaborate before implementing
+
+Involve the developer in every significant decision. Work independently on research,
+routine tasks, and verification within the agreed scope. When a choice affects domain
+behavior, public interfaces, dependencies, or architectural boundaries, discuss it first.
+
+1. **Research the problem.** Read the relevant code, tests, and documentation. Check
+   current primary sources for library behavior and version compatibility when relevant.
+2. **Explore alternatives.** Discuss viable approaches, their trade-offs, and your
+   recommendation with the developer before drafting an implementation plan.
+3. **Sketch the design.** Propose a small, testable next step. Show representative
+   Scala 3 snippets in the conversation so the developer can review the types,
+   responsibilities, and interactions before any code is written.
+4. **Agree before coding.** Wait for the developer to approve the approach. If new
+   information changes an agreed decision, explain the impact and revisit it together.
+5. **Verify the result.** Test the agreed behavior using the Docker-based Make targets
+   in the README. Report what passed, what failed, and what remains unverified.
+
+## Protect the architecture
+
+Apply SOLID principles throughout the monolith. Avoid shortcuts that blur responsibilities
+or bypass layer boundaries. If a change seems to require an exception, pause and discuss
+the design with the developer.
+
+- Model domain concepts and rules explicitly. Use Scala types to express valid states
+  and transitions wherever practical.
+- Keep interview and matching rules in the domain layer. Let the application layer
+  coordinate use cases and manage effects.
+- Keep HTTP, Telegram, MCP, and inference provider details in adapters. Translate
+  external data at the boundary so the domain stays independent of transport formats
+  and provider SDKs.
+- Give each component a clear responsibility. Define small interfaces around the needs
+  of their callers, and ensure implementations honor the same behavioral contract.
+
+## Write idiomatic Scala 3
+
+Use significant indentation, descriptive names, and small, focused functions. Prefer
+immutable data and explicit types at public boundaries. Keep pure logic separate from
+effects. Give each Cats Effect fiber a clear owner and a defined lifetime so cancellation
+and cleanup are predictable.

@@ -1,7 +1,21 @@
 # Anthill
 
-Anthill is a Scala project for building an agent that can use multiple inference providers.
-The first version runs a small HTTP server. It makes no inference requests and needs no API keys.
+Anthill is a Scala 3 server for a recruitment agent. The agent will interview job seekers
+to learn about their experience, skills, and preferences. It will use that information to
+match them with relevant job openings and recruiting agencies.
+
+## Architecture and planned channels
+
+Anthill will run as a single, monolithic server. The agent will use Cats Effect fibers to
+manage concurrent interviews and support multiple inference providers. All channels will
+share the same interview and matching logic.
+
+- An HTTP API will serve a single-page web application and a React Native mobile app built with Expo.
+- Telegram bot endpoints will let job seekers interact with the agent through Telegram.
+- Model Context Protocol (MCP) endpoints will let external agents interact with Anthill.
+
+**Current status.** The server exposes only `GET /health`. It makes no inference requests
+and requires no API keys.
 
 ## Run locally
 
