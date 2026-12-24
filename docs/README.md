@@ -33,7 +33,9 @@ status and media type over a real connection, independently of JSON formatting.
 
 ## Build and runtime
 
-The [Dockerfile](../Dockerfile) runs Scala CLI on the Temurin 25 JDK and Ubuntu 26.04 LTS.
+The [Dockerfile](../Dockerfile) uses Eclipse Temurin 25 on Red Hat Universal Base Image
+(UBI) 10 Minimal for both the JDK and JRE. Scala CLI runs on the JDK for formatting,
+linting, testing and packaging.
 The build copies only the project directives and main sources, then produces a single application JAR.
 The runtime uses the corresponding JRE image and runs as UID and GID 10001.
 The Make targets drop Linux capabilities, prevent privilege escalation, and use a read-only

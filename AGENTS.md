@@ -41,6 +41,11 @@ immutable data and explicit types at public boundaries. Keep pure logic separate
 effects. Give each Cats Effect fiber a clear owner and a defined lifetime so cancellation
 and cleanup are predictable.
 
+## Container images
+
+Prefer Red Hat UBI 10 Minimal for build and runtime images when supported. Pin base
+images by digest and run `make check` after updating them.
+
 ## Git workflow
 
 Treat `git log` as project documentation. Keep the history of `main` linear.
