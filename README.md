@@ -53,13 +53,22 @@ previous run. Run `make check security` to reproduce both steps locally.
 | `make tools` | Build the Scala CLI development image. |
 | `make fmt` | Format Scala code with Scalafmt. |
 | `make fmt-check` | Fail if any Scala files need formatting. |
-| `make lint` | Compile application and test sources with strict warnings, including unused code and discarded values. |
+| `make compile` | Compile application and test sources with strict warnings, including unused code and discarded values. |
+| `make lint` | Run `make compile` and check Scalafix rules without rewriting files. |
+| `make scalafix` | Apply configured Scalafix rewrites to application and test sources. |
 | `make test` | Run the MUnit Cats Effect suite and fail if no tests run. |
 | `make build` | Package the application and build the `anthill:local` runtime image. |
 | `make smoke` | Start an isolated container, verify HTTP 200 and the JSON media type on `/health`, then stop it. |
 | `make check` or `make` | Check formatting, lint, test, build and smoke-test. |
 | `make precommit` | Apply formatting, then run `make check`. |
 | `make security` | Scan the packaged image and resolved runtime dependencies with Trivy. |
+
+Scalafix 0.14.10 runs through Scala CLI’s experimental `fix` command in Docker.
+The rule list in
+[`.scalafix.conf`](.scalafix.conf) is intentionally empty, so `No rules requested to run`
+is expected. Compiler warnings still fail the build. As we add rules, `make lint`,
+`make check`, `make precommit` and CI will check them automatically. Only
+`make scalafix` applies Scalafix rewrites.
 
 The security check fails on **High** or **Critical** vulnerabilities with a published fix,
 or if a scan fails to run. The first run downloads vulnerability and Java databases

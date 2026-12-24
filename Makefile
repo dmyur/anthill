@@ -9,6 +9,10 @@ TOOLS := anthill-tools:local
 SCALA := docker run --rm $(TOOL_ARGS) --user "$$(id -u):$$(id -g)" \
 	-e HOME=/tmp -e XDG_CACHE_HOME=/app/.scala-build/cache \
 	-v "$(CURDIR):/app" $(TOOLS)
+# Scala CLI can put its workspace in the cache. SemanticDB paths remain relative to /app.
+SCALAFIX := $(SCALA) --power fix . --server=false --built-in=false \
+	--scalafix-version 0.14.10 --scalafix-conf /app/.scalafix.conf \
+	--scalafix-arg=--sourceroot=/app
 SERVER := docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges
 TRIVY_IMAGE := aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
 TRIVY := docker run --rm $(TRIVY_ARGS) -v anthill-trivy:/root/.cache/trivy \
@@ -17,7 +21,7 @@ VULN_FLAGS := --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-c
 	--no-progress --db-repository ghcr.io/aquasecurity/trivy-db:2 \
 	--java-db-repository ghcr.io/aquasecurity/trivy-java-db:1
 
-.PHONY: tools fmt fmt-check lint test build run health smoke security check precommit
+.PHONY: tools fmt fmt-check compile scalafix lint test build run health smoke security check precommit
 tools:
 	docker build --target tools -t $(TOOLS) .
 
@@ -27,8 +31,15 @@ fmt: tools
 fmt-check: tools
 	$(SCALA) fmt . --scalafmt-conf /app/.scalafmt.conf --check
 
-lint: tools
+# Report compiler errors before Scala CLI's experimental fix command can obscure them.
+compile: tools
 	$(SCALA) compile . --test --server=false
+
+scalafix: compile
+	$(SCALAFIX)
+
+lint: compile
+	$(SCALAFIX) --check
 
 test: tools
 	$(SCALA) test . --server=false --require-tests
