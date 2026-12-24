@@ -42,4 +42,4 @@ The Make targets drop Linux capabilities, prevent privilege escalation, and use 
 root filesystem with temporary storage at `/tmp`.
 
 When updating the toolchain, check current stable releases, refresh the image digests and Scala CLI
-artifact checksum, and run `make check`. The pins make updates deliberate and need periodic review.
+artifact checksum, and run `make check security`. The pins make updates deliberate and need periodic review.

@@ -44,7 +44,7 @@ and cleanup are predictable.
 ## Container images
 
 Prefer Red Hat UBI 10 Minimal for build and runtime images when supported. Pin base
-images by digest and run `make check` after updating them.
+images by digest and run `make check security` after updating them.
 
 ## Git workflow
 

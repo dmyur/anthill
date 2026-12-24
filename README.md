@@ -54,11 +54,19 @@ Neither command stages files or creates a commit.
 | `make build` | Package the application and build the `anthill:local` runtime image. |
 | `make smoke` | Start an isolated container, verify HTTP 200 and the JSON media type on `/health`, then stop it. |
 | `make check` or `make` | Check formatting, lint, test, build and smoke-test. |
-| `make precommit` | Apply formatting, then run all checks. |
+| `make precommit` | Apply formatting, then run `make check`. |
+| `make security` | Scan the packaged image and resolved runtime dependencies with Trivy. |
+
+The security check fails on **High** or **Critical** vulnerabilities with a published fix,
+or if a scan fails to run. The first run downloads vulnerability and Java databases
+from GitHub Container Registry. Docker caches them in the `anthill-trivy` volume, which
+can take several gigabytes. The scan uses a temporary image archive and a read-only
+copy of the runtime JARs because packaging them into one JAR hides dependency metadata.
 
 Scala CLI directives live in [project.scala](project.scala). Production and test sources use
 matching package paths under `src/main/scala` and `src/test/scala`. The [project documentation](docs/README.md)
 explains the HTTP contract, lifecycle and build.
 
 Local Docker options can go in the ignored `Makefile.local`. Use `TOOL_ARGS` for development
-containers and `BUILD_ARGS` for the application build. Keep credentials out of Make variables and logs.
+containers, `BUILD_ARGS` for the application build, and `TRIVY_ARGS` for the scanner.
+Keep credentials out of Make variables and logs.

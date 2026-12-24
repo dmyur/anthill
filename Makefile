@@ -10,8 +10,14 @@ SCALA := docker run --rm $(TOOL_ARGS) --user "$$(id -u):$$(id -g)" \
 	-e HOME=/tmp -e XDG_CACHE_HOME=/app/.scala-build/cache \
 	-v "$(CURDIR):/app" $(TOOLS)
 SERVER := docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges
+TRIVY_IMAGE := aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+TRIVY := docker run --rm $(TRIVY_ARGS) -v anthill-trivy:/root/.cache/trivy \
+	-v "$$scan:/scan:ro" $(TRIVY_IMAGE)
+VULN_FLAGS := --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+	--no-progress --db-repository ghcr.io/aquasecurity/trivy-db:2 \
+	--java-db-repository ghcr.io/aquasecurity/trivy-java-db:1
 
-.PHONY: tools fmt fmt-check lint test build run health smoke check precommit
+.PHONY: tools fmt fmt-check lint test build run health smoke security check precommit
 tools:
 	docker build --target tools -t $(TOOLS) .
 
@@ -51,6 +57,25 @@ smoke: build
 	done; \
 	echo "Expected 200 application/json, got $${response:-no response}" >&2; \
 	docker logs "$$id"; exit 1
+
+# The assembly loses most Maven metadata. Scan the resolved runtime JARs separately.
+security: tools build
+	@set -eu; \
+	scan=$$(mktemp -d); \
+	trap 'rm -rf "$$scan"' EXIT; \
+	mkdir "$$scan/jars"; \
+	classpath=$$($(SCALA) compile . --server=false --runner=false --print-class-path); \
+	printf '%s\n' "$$classpath" | tr ':' '\n' | while read -r path; do \
+		case "$$path" in *.jar) cp "$${path#/app/}" "$$scan/jars/" ;; esac; \
+	done; \
+	set -- "$$scan"/jars/*.jar; \
+	test -f "$$1" || { echo "No runtime JARs found" >&2; exit 1; }; \
+	echo "Scanning $$# runtime JARs and $(IMAGE)"; \
+	docker image save -o "$$scan/image.tar" $(IMAGE); \
+	status=0; \
+	$(TRIVY) rootfs $(VULN_FLAGS) /scan/jars || status=1; \
+	$(TRIVY) image $(VULN_FLAGS) --input /scan/image.tar || status=1; \
+	exit $$status
 
 check: fmt-check lint test smoke
 
