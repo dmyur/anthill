@@ -44,6 +44,10 @@ Run **`make precommit`** before committing. Review the formatted files before st
 Use **`make check`** for the same validation without rewriting source files.
 Neither command stages files or creates a commit.
 
+[GitHub Actions](.github/workflows/ci.yml) runs `make check` followed by `make security`
+on every pull request and push to `main`. A new commit on a pull request cancels its
+previous run. Run `make check security` to reproduce both steps locally.
+
 | Command | What it does |
 | --- | --- |
 | `make tools` | Build the Scala CLI development image. |
