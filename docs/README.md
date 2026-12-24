@@ -2,9 +2,15 @@
 
 ## What the server does today
 
-`GET /health` returns HTTP 200 with the two-byte body `ok` and the content type
-`text/plain; charset=UTF-8`. This is a liveness check. It tells a caller that the HTTP
-server can handle a request. It makes no promises about external services.
+`GET /health` returns HTTP 200 with the content type `application/json`.
+
+```json
+{"status":"ok"}
+```
+
+This liveness check confirms that the HTTP server can handle a request. It makes no
+promises about external services. Clients that previously compared the body to the
+plain text `ok` should now read the JSON `status` field.
 
 Unmatched requests return HTTP 404. There are no provider integrations yet.
 
@@ -13,13 +19,15 @@ Unmatched requests return HTTP 404. There are no provider integrations yet.
 1. [Main](../src/main/scala/agent/anthill/Main.scala) starts the http4s Ember server on container port 3000.
    Cats Effect manages the server as a resource. When the application shuts down, it releases the server.
 2. [HealthRoutes](../src/main/scala/agent/anthill/http/HealthRoutes.scala) matches the HTTP method and path.
-   It leaves other requests unhandled so future routes can be combined with it.
+   For a match, http4s uses its Circe encoder to send the JSON response.
+   The route leaves other requests unhandled so future routes can be combined with it.
 3. After routing, `orNotFound` turns an unmatched request into a 404 response.
    http4s uses FS2 streams to carry request and response bodies.
 
 The root package `agent.anthill` follows the reverse of the project domain, `anthill.agent`.
 The [route tests](../src/test/scala/agent/anthill/http/HealthRoutesSuite.scala) exercise requests
-in memory. The Docker smoke test covers packaging, startup, port forwarding and a real HTTP response.
+in memory and verify the decoded JSON body. The Docker smoke test checks the HTTP
+status and media type over a real connection, independently of JSON formatting.
 
 ## Build and runtime
 

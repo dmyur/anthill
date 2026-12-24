@@ -1,22 +1,24 @@
 package agent.anthill.http
 
 import cats.effect.IO
+import io.circe.Json
 import munit.CatsEffectSuite
 import org.http4s.{MediaType, Method, Request, Status}
+import org.http4s.circe.jsonDecoder
 import org.http4s.implicits.*
 
 class HealthRoutesSuite extends CatsEffectSuite:
   private val app = HealthRoutes.routes.orNotFound
 
-  test("GET /health returns 200 with a plain text body") {
+  test("GET /health returns 200 with a JSON status of ok") {
     val request = Request[IO](Method.GET, uri"/health")
     for
       response <- app.run(request)
-      body <- response.as[String]
+      body <- response.as[Json]
     yield
       assertEquals(response.status, Status.Ok)
-      assertEquals(response.contentType.map(_.mediaType), Some(MediaType.text.plain))
-      assertEquals(body, "ok")
+      assertEquals(response.contentType.map(_.mediaType), Some(MediaType.application.json))
+      assertEquals(body, Json.obj("status" -> Json.fromString("ok")))
   }
 
   test("unmatched paths return 404") {

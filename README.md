@@ -14,8 +14,8 @@ share the same interview and matching logic.
 - Telegram bot endpoints will let job seekers interact with the agent through Telegram.
 - Model Context Protocol (MCP) endpoints will let external agents interact with Anthill.
 
-**Current status.** The server exposes only `GET /health`. It makes no inference requests
-and requires no API keys.
+**Current status.** The server exposes only `GET /health`, which returns HTTP 200
+with the JSON body `{"status":"ok"}`. It makes no inference requests and requires no API keys.
 
 ## Run locally
 
@@ -30,7 +30,7 @@ Once Ember starts, use a second terminal to query the server.
 
 ```sh
 make health
-# ok
+# {"status":"ok"}
 
 curl -i http://127.0.0.1:3000/health
 ```
@@ -52,7 +52,7 @@ Neither command stages files or creates a commit.
 | `make lint` | Compile application and test sources with strict warnings, including unused code and discarded values. |
 | `make test` | Run the MUnit Cats Effect suite and fail if no tests run. |
 | `make build` | Package the application and build the `anthill:local` runtime image. |
-| `make smoke` | Build and start an isolated container on a temporary port, check the health response, then stop it. |
+| `make smoke` | Start an isolated container, verify HTTP 200 and the JSON media type on `/health`, then stop it. |
 | `make check` or `make` | Check formatting, lint, test, build and smoke-test. |
 | `make precommit` | Apply formatting, then run all checks. |
 

@@ -43,11 +43,13 @@ smoke: build
 	trap 'docker stop "$$id" >/dev/null' EXIT; \
 	address=$$(docker port "$$id" 3000/tcp); \
 	for attempt in $$(seq 1 20); do \
-		if [ "$$(curl -s --max-time 2 -w ' %{http_code}' "http://$$address/health")" = "ok 200" ]; then \
-			echo "GET /health returned 200 ok"; exit 0; \
+		response=$$(curl -s --max-time 2 -o /dev/null -w '%{http_code} %{content_type}' "http://$$address/health") || response=; \
+		if [ "$${response%%;*}" = "200 application/json" ]; then \
+			echo "GET /health returned 200 application/json"; exit 0; \
 		fi; \
 		sleep 1; \
 	done; \
+	echo "Expected 200 application/json, got $${response:-no response}" >&2; \
 	docker logs "$$id"; exit 1
 
 check: fmt-check lint test smoke
