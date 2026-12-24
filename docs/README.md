@@ -1,5 +1,7 @@
 # How Anthill works
 
+See the [Scala 3 code style guide](code-style.md) for when to use significant indentation and braces.
+
 ## What the server does today
 
 `GET /health` returns HTTP 200 with the content type `application/json`.
