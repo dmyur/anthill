@@ -17,14 +17,23 @@ plain text `ok` should now read the JSON `status` field.
 
 Unmatched requests return HTTP 404. There are no provider integrations yet.
 
+## Server startup
+
+[Main](../src/main/scala/agent/anthill/Main.scala) loads
+[ServerConfig](../src/main/scala/agent/anthill/config/ServerConfig.scala) once at startup.
+Ciris decodes `HTTP_HOST` and `HTTP_PORT` into the ip4s `Host` and `Port` types used by
+http4s. Missing values default to `0.0.0.0` and `3000` independently. If either value
+fails to decode, startup reports all decoding errors before opening a socket.
+
+Main passes the validated settings to the http4s Ember server. Cats Effect manages
+the server as a resource and releases it when the application shuts down.
+
 ## Where a request goes
 
-1. [Main](../src/main/scala/agent/anthill/Main.scala) starts the http4s Ember server on container port 3000.
-   Cats Effect manages the server as a resource. When the application shuts down, it releases the server.
-2. [HealthRoutes](../src/main/scala/agent/anthill/http/HealthRoutes.scala) matches the HTTP method and path.
+1. [HealthRoutes](../src/main/scala/agent/anthill/http/HealthRoutes.scala) matches the HTTP method and path.
    For a match, http4s uses its Circe encoder to send the JSON response.
    The route leaves other requests unhandled so future routes can be combined with it.
-3. After routing, `orNotFound` turns an unmatched request into a 404 response.
+2. After routing, `orNotFound` turns an unmatched request into a 404 response.
    http4s uses FS2 streams to carry request and response bodies.
 
 The root package `agent.anthill` follows the reverse of the project domain, `anthill.agent`.

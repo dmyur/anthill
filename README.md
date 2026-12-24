@@ -35,8 +35,23 @@ make health
 curl -i http://127.0.0.1:3000/health
 ```
 
-The server listens on the host's loopback interface. To change the host port, use
+Docker publishes the server on the host's loopback interface. To change the host port, use
 `make run PORT=4000` and `make health PORT=4000`. Press Ctrl+C in the server terminal to stop it.
+
+### Server configuration
+
+Anthill reads two environment variables at startup. Both are optional.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `HTTP_HOST` | `0.0.0.0` | Address or hostname to bind inside the container. |
+| `HTTP_PORT` | `3000` | Port to listen on inside the container. |
+
+`make run` passes these settings to Docker and maps the host's `PORT` to `HTTP_PORT`.
+For example, `make run PORT=4000 HTTP_PORT=8080` serves requests on port 8080 in
+the container. Query it from the host with `make health PORT=4000`.
+Keep `HTTP_HOST=0.0.0.0` for Docker port forwarding. Binding to `127.0.0.1` inside
+the container limits access to the container itself.
 
 ## Development
 

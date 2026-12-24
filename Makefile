@@ -4,6 +4,7 @@
 -include Makefile.local
 
 PORT ?= 3000
+export HTTP_PORT ?= 3000
 IMAGE := anthill:local
 TOOLS := anthill-tools:local
 SCALA := docker run --rm $(TOOL_ARGS) --user "$$(id -u):$$(id -g)" \
@@ -48,7 +49,7 @@ build:
 	docker build $(BUILD_ARGS) -t $(IMAGE) .
 
 run: build
-	$(SERVER) -p 127.0.0.1:$(PORT):3000 $(IMAGE)
+	$(SERVER) -e HTTP_HOST -e HTTP_PORT -p "127.0.0.1:$(PORT):$$HTTP_PORT" $(IMAGE)
 
 health:
 	curl -fsS http://127.0.0.1:$(PORT)/health
