@@ -24,6 +24,8 @@ Apply SOLID principles throughout the monolith. Avoid shortcuts that blur respon
 or bypass layer boundaries. If a change seems to require an exception, pause and discuss
 the design with the developer.
 
+- Use the [project glossary](docs/glossary.md) for names in code, documentation
+  and logs. Update it when we agree on new terminology.
 - Model domain concepts and rules explicitly. Use Scala types to express valid states
   and transitions wherever practical.
 - Keep interview and matching rules in the domain layer. Let the application layer
@@ -33,6 +35,8 @@ the design with the developer.
   and provider SDKs.
 - Give each component a clear responsibility. Define small interfaces around the needs
   of their callers, and ensure implementations honor the same behavioral contract.
+- Follow the [logging guide](docs/logging.md) when adding events. Keep logging out
+  of pure domain logic and keep credentials, personal data and interviews out of logs.
 
 ## Write idiomatic Scala 3
 

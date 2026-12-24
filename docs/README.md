@@ -1,6 +1,8 @@
 # How Anthill works
 
+The [project glossary](glossary.md) defines the terms we use in code, documentation and logs.
 See the [Scala 3 code style guide](code-style.md) for when to use significant indentation and braces.
+The [logging guide](logging.md) explains how to add structured events and protect user data.
 
 ## What the server does today
 
@@ -25,8 +27,9 @@ Ciris decodes `HTTP_HOST` and `HTTP_PORT` into the ip4s `Host` and `Port` types 
 http4s. Missing values default to `0.0.0.0` and `3000` independently. If either value
 fails to decode, startup reports all decoding errors before opening a socket.
 
-Main passes the validated settings to the http4s Ember server. Cats Effect manages
-the server as a resource and releases it when the application shuts down.
+Main passes the validated settings to Ember and logs `server.started` once Ember
+has bound the HTTP port. On cancellation, Main logs `server.stopping` before
+Cats Effect releases the HTTP listener.
 
 ## Where a request goes
 
@@ -38,15 +41,17 @@ the server as a resource and releases it when the application shuts down.
 
 The root package `agent.anthill` follows the reverse of the project domain, `anthill.agent`.
 The [route tests](../src/test/scala/agent/anthill/http/HealthRoutesSuite.scala) exercise requests
-in memory and verify the decoded JSON body. The Docker smoke test checks the HTTP
-status and media type over a real connection, independently of JSON formatting.
+in memory and verify the decoded JSON body. The Docker smoke test checks the
+`server.started` event and verifies the HTTP status and media type over a real connection.
 
 ## Build and runtime
 
 The [Dockerfile](../Dockerfile) uses Eclipse Temurin 25 on Red Hat Universal Base Image
 (UBI) 10 Minimal for both the JDK and JRE. Scala CLI runs on the JDK for formatting,
 linting, testing and packaging.
-The build copies only the project directives and main sources, then produces a single application JAR.
+The build uses the directives in [project.scala](../project.scala) to compile the
+main sources and package the server, dependencies and resources into one JAR.
+The resources include [logback.xml](../src/main/resources/logback.xml).
 The runtime uses the corresponding JRE image and runs as UID and GID 10001.
 The Make targets drop Linux capabilities, prevent privilege escalation, and use a read-only
 root filesystem with temporary storage at `/tmp`.

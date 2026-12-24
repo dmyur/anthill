@@ -1,18 +1,20 @@
 # Anthill
 
-Anthill is a Scala 3 server for a recruitment agent. The agent will interview job seekers
-to learn about their experience, skills, and preferences. It will use that information to
-match them with relevant job openings and recruiting agencies.
+Anthill will help job seekers find relevant vacancies and recruiting agencies.
+Its recruitment agent will interview people about their experience, skills and
+preferences and use their answers to suggest matches.
 
 ## Architecture and planned channels
 
-Anthill will run as a single, monolithic server. The agent will use Cats Effect fibers to
+The Anthill server is a Scala 3 monolith. The agent will use Cats Effect fibers to
 manage concurrent interviews and support multiple inference providers. All channels will
 share the same interview and matching logic.
 
-- An HTTP API will serve a single-page web application and a React Native mobile app built with Expo.
+- An HTTP API will serve a single-page web client and a React Native mobile client built with Expo.
 - Telegram bot endpoints will let job seekers interact with the agent through Telegram.
 - Model Context Protocol (MCP) endpoints will let external agents interact with Anthill.
+
+The [project glossary](docs/glossary.md) defines the server, application layer, domain, adapters and agent.
 
 **Current status.** The server exposes only `GET /health`, which returns HTTP 200
 with the JSON body `{"status":"ok"}`. It makes no inference requests and requires no API keys.
@@ -40,18 +42,23 @@ Docker publishes the server on the host's loopback interface. To change the host
 
 ### Server configuration
 
-Anthill reads two environment variables at startup. Both are optional.
+All four environment variables are optional. Restart the container to change them.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `HTTP_HOST` | `0.0.0.0` | Address or hostname to bind inside the container. |
 | `HTTP_PORT` | `3000` | Port to listen on inside the container. |
+| `LOG_FORMAT` | `text` | Use `text` locally or `json` for one JSON object per line on stdout. |
+| `LOG_LEVEL` | `INFO` | Minimum log level for Anthill and its libraries. |
 
 `make run` passes these settings to Docker and maps the host's `PORT` to `HTTP_PORT`.
 For example, `make run PORT=4000 HTTP_PORT=8080` serves requests on port 8080 in
 the container. Query it from the host with `make health PORT=4000`.
 Keep `HTTP_HOST=0.0.0.0` for Docker port forwarding. Binding to `127.0.0.1` inside
 the container limits access to the container itself.
+
+Run `make run LOG_FORMAT=json LOG_LEVEL=INFO` to preview production logging.
+See the [logging guide](docs/logging.md) for examples, log levels and privacy rules.
 
 ## Development
 
@@ -68,12 +75,12 @@ previous run. Run `make check security` to reproduce both steps locally.
 | `make tools` | Build the Scala CLI development image. |
 | `make fmt` | Format Scala code with Scalafmt. |
 | `make fmt-check` | Fail if any Scala files need formatting. |
-| `make compile` | Compile application and test sources with strict warnings, including unused code and discarded values. |
+| `make compile` | Compile server and test sources with strict warnings, including unused code and discarded values. |
 | `make lint` | Run `make compile` and check Scalafix rules without rewriting files. |
-| `make scalafix` | Apply configured Scalafix rewrites to application and test sources. |
+| `make scalafix` | Apply configured Scalafix rewrites to server and test sources. |
 | `make test` | Run the MUnit Cats Effect suite and fail if no tests run. |
-| `make build` | Package the application and build the `anthill:local` runtime image. |
-| `make smoke` | Start an isolated container, verify HTTP 200 and the JSON media type on `/health`, then stop it. |
+| `make build` | Package the server and build the `anthill:local` runtime image. |
+| `make smoke` | Verify the JSON startup event and HTTP 200 with a JSON media type on `/health` in an isolated container. |
 | `make check` or `make` | Check formatting, lint, test, build and smoke-test. |
 | `make precommit` | Apply formatting, then run `make check`. |
 | `make security` | Scan the packaged image and resolved runtime dependencies with Trivy. |
@@ -96,5 +103,5 @@ matching package paths under `src/main/scala` and `src/test/scala`. The [project
 explains the HTTP contract, lifecycle and build.
 
 Local Docker options can go in the ignored `Makefile.local`. Use `TOOL_ARGS` for development
-containers, `BUILD_ARGS` for the application build, and `TRIVY_ARGS` for the scanner.
+containers, `BUILD_ARGS` for the server build, and `TRIVY_ARGS` for the scanner.
 Keep credentials out of Make variables and logs.

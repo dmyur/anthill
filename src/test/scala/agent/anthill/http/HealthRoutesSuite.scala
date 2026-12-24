@@ -10,12 +10,12 @@ import org.http4s.headers.`Cache-Control`
 import org.http4s.implicits.*
 
 class HealthRoutesSuite extends CatsEffectSuite:
-  private val app = HealthRoutes.routes.orNotFound
+  private val httpApp = HealthRoutes.routes.orNotFound
 
   test("GET /health returns 200 with a JSON status of ok") {
     val request = Request[IO](Method.GET, uri"/health")
     for
-      response <- app.run(request)
+      response <- httpApp.run(request)
       body <- response.as[Json]
     yield
       assertEquals(response.status, Status.Ok)
@@ -24,13 +24,13 @@ class HealthRoutesSuite extends CatsEffectSuite:
   }
 
   test("GET /health tells caches not to store the response") {
-    app.run(Request[IO](Method.GET, uri"/health")).map { response =>
+    httpApp.run(Request[IO](Method.GET, uri"/health")).map { response =>
       assertEquals(response.headers.get[`Cache-Control`], Some(`Cache-Control`(`no-store`)))
     }
   }
 
   test("unmatched paths return 404") {
-    app.run(Request[IO](Method.GET, uri"/missing")).map { response =>
+    httpApp.run(Request[IO](Method.GET, uri"/missing")).map { response =>
       assertEquals(response.status, Status.NotFound)
     }
   }
