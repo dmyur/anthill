@@ -1,4 +1,4 @@
-package agent.anthill.http
+package agent.anthill.http.health
 
 import cats.effect.IO
 import io.circe.Json
@@ -26,12 +26,6 @@ class HealthRoutesSuite extends CatsEffectSuite:
   test("GET /health tells caches not to store the response") {
     httpApp.run(Request[IO](Method.GET, uri"/health")).map { response =>
       assertEquals(response.headers.get[`Cache-Control`], Some(`Cache-Control`(`no-store`)))
-    }
-  }
-
-  test("unmatched paths return 404") {
-    httpApp.run(Request[IO](Method.GET, uri"/missing")).map { response =>
-      assertEquals(response.status, Status.NotFound)
     }
   }
 

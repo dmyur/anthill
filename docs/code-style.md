@@ -16,7 +16,7 @@ def displayName(name: String): String =
   else trimmed
 ```
 
-In [HealthRoutes](../src/main/scala/agent/anthill/http/HealthRoutes.scala), the colon
+In [HealthRoutes](../src/main/scala/agent/anthill/http/health/HealthRoutes.scala), the colon
 after `HttpRoutes.of[IO]` introduces the cases that define the route.
 
 ```scala

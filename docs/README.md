@@ -33,15 +33,16 @@ Cats Effect releases the HTTP listener.
 
 ## Where a request goes
 
-1. [HealthRoutes](../src/main/scala/agent/anthill/http/HealthRoutes.scala) matches the HTTP method and path.
-   For a match, http4s uses its Circe encoder to send the JSON response.
-   The route leaves other requests unhandled so future routes can be combined with it.
-2. After routing, `orNotFound` turns an unmatched request into a 404 response.
-   http4s uses FS2 streams to carry request and response bodies.
+1. Ember passes each request to the HTTP handler assembled by [ServerRoutes](../src/main/scala/agent/anthill/http/ServerRoutes.scala).
+2. [HealthRoutes](../src/main/scala/agent/anthill/http/health/HealthRoutes.scala) handles `GET /health`
+   and uses the http4s Circe encoder to send the JSON response. It leaves other requests unhandled.
+3. If no route matches, `ServerRoutes` turns the unmatched request into a 404 response.
+   The [HTTP routing plan](http.md) explains how future adapters will fit into this sequence.
 
 The root package `agent.anthill` follows the reverse of the project domain, `anthill.agent`.
-The [route tests](../src/test/scala/agent/anthill/http/HealthRoutesSuite.scala) exercise requests
-in memory and verify the decoded JSON body. The Docker smoke test checks the
+The [health tests](../src/test/scala/agent/anthill/http/health/HealthRoutesSuite.scala) verify the
+response contract. The [routing tests](../src/test/scala/agent/anthill/http/ServerRoutesSuite.scala)
+exercise the assembled handler in memory. The Docker smoke test checks the
 `server.started` event and verifies the HTTP status and media type over a real connection.
 
 ## Build and runtime

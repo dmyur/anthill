@@ -1,4 +1,4 @@
-package agent.anthill.http
+package agent.anthill.http.health
 
 import cats.effect.IO
 import io.circe.Json

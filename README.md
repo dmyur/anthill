@@ -10,11 +10,12 @@ The Anthill server is a Scala 3 monolith. The agent will use Cats Effect fibers 
 manage concurrent interviews and support multiple inference providers. All channels will
 share the same interview and matching logic.
 
-- An HTTP API will serve a single-page web client and a React Native mobile client built with Expo.
-- Telegram bot endpoints will let job seekers interact with the agent through Telegram.
-- Model Context Protocol (MCP) endpoints will let external agents interact with Anthill.
+- [Partners](docs/glossary.md#partners-and-employers) will publish and manage vacancies
+  through a single-page web client and a React Native mobile client built with Expo.
+- Candidates will interact with the recruitment agent primarily through Telegram and WhatsApp.
+- Administrators and partners will have separate HTTP APIs and Model Context Protocol (MCP) endpoints.
 
-The [project glossary](docs/glossary.md) defines the server, application layer, domain, adapters and agent.
+See the [project glossary](docs/glossary.md) and [HTTP routing plan](docs/http.md).
 
 **Current status.** The server exposes only `GET /health`, which returns HTTP 200
 with the JSON body `{"status":"ok"}`. It makes no inference requests and requires no API keys.

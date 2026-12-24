@@ -1,7 +1,7 @@
 package agent.anthill
 
 import agent.anthill.config.ServerConfig
-import agent.anthill.http.HealthRoutes
+import agent.anthill.http.ServerRoutes
 import cats.effect.{IO, IOApp}
 import org.http4s.ember.server.EmberServerBuilder
 import org.typelevel.log4cats.LoggerFactory
@@ -17,7 +17,7 @@ object Main extends IOApp.Simple:
         .default[IO]
         .withHost(config.host)
         .withPort(config.port)
-        .withHttpApp(HealthRoutes.routes.orNotFound)
+        .withHttpApp(ServerRoutes.httpApp)
         .build
         .use: server =>
           val fields = Map("event" -> "server.started", "port" -> server.address.getPort.toString)
