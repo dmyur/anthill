@@ -40,3 +40,13 @@ Use significant indentation, descriptive names, and small, focused functions. Pr
 immutable data and explicit types at public boundaries. Keep pure logic separate from
 effects. Give each Cats Effect fiber a clear owner and a defined lifetime so cancellation
 and cleanup are predictable.
+
+## Git workflow
+
+Treat `git log` as project documentation. Keep the history of `main` linear.
+
+- Make each commit a focused, self-contained change.
+- Explain what changed and why so readers can follow the project's evolution.
+- Run `make precommit` before committing and review any formatting changes.
+- Rebase feature branches onto the latest `main` and merge with `--ff-only`.
+- Delete merged feature branches after verifying that `main` contains their changes.
