@@ -1,0 +1,28 @@
+<configuration>
+  <condition class="ch.qos.logback.core.boolex.PropertyEqualityCondition">
+    <key>LOG_FORMAT</key>
+    <value>json</value>
+  </condition>
+  <if>
+    <then>
+      <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="ch.qos.logback.classic.encoder.JsonEncoder">
+          <withContext>false</withContext>
+          <withSequenceNumber>false</withSequenceNumber>
+          <withNanoseconds>false</withNanoseconds>
+        </encoder>
+      </appender>
+    </then>
+    <else>
+      <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+          <pattern>%date{ISO8601,UTC}Z %-5level %logger - %msg %mdc%n</pattern>
+        </encoder>
+      </appender>
+    </else>
+  </if>
+
+  <root level="${LOG_LEVEL:-INFO}">
+    <appender-ref ref="STDOUT"/>
+  </root>
+</configuration>

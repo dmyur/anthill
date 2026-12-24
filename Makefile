@@ -49,7 +49,8 @@ build:
 	docker build $(BUILD_ARGS) -t $(IMAGE) .
 
 run: build
-	$(SERVER) -e HTTP_HOST -e HTTP_PORT -p "127.0.0.1:$(PORT):$$HTTP_PORT" $(IMAGE)
+	$(SERVER) -e HTTP_HOST -e HTTP_PORT -e LOG_LEVEL -e LOG_FORMAT \
+		-p "127.0.0.1:$(PORT):$$HTTP_PORT" $(IMAGE)
 
 health:
 	curl -fsS http://127.0.0.1:$(PORT)/health
@@ -57,17 +58,18 @@ health:
 
 smoke: build
 	@set -eu; \
-	id=$$($(SERVER) -d -p 127.0.0.1::3000 $(IMAGE)); \
+	id=$$($(SERVER) -d -e LOG_FORMAT=json -p 127.0.0.1::3000 $(IMAGE)); \
 	trap 'docker stop "$$id" >/dev/null' EXIT; \
 	address=$$(docker port "$$id" 3000/tcp); \
 	for attempt in $$(seq 1 20); do \
 		response=$$(curl -s --max-time 2 -o /dev/null -w '%{http_code} %{content_type}' "http://$$address/health") || response=; \
-		if [ "$${response%%;*}" = "200 application/json" ]; then \
-			echo "GET /health returned 200 application/json"; exit 0; \
+		if [ "$${response%%;*}" = "200 application/json" ] && \
+			docker logs "$$id" 2>/dev/null | grep -Eq '"event"[[:space:]]*:[[:space:]]*"server[.]started"'; then \
+			echo "GET /health returned 200 application/json and the server logged server.started"; exit 0; \
 		fi; \
 		sleep 1; \
 	done; \
-	echo "Expected 200 application/json, got $${response:-no response}" >&2; \
+	echo "Expected HTTP 200 application/json and a JSON server.started event. HTTP result was $${response:-no response}" >&2; \
 	docker logs "$$id"; exit 1
 
 # The assembly loses most Maven metadata. Scan the resolved runtime JARs separately.
