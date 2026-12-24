@@ -3,8 +3,10 @@ package agent.anthill.http
 import cats.effect.IO
 import io.circe.Json
 import munit.CatsEffectSuite
+import org.http4s.CacheDirective.`no-store`
 import org.http4s.{MediaType, Method, Request, Status}
 import org.http4s.circe.jsonDecoder
+import org.http4s.headers.`Cache-Control`
 import org.http4s.implicits.*
 
 class HealthRoutesSuite extends CatsEffectSuite:
@@ -19,6 +21,12 @@ class HealthRoutesSuite extends CatsEffectSuite:
       assertEquals(response.status, Status.Ok)
       assertEquals(response.contentType.map(_.mediaType), Some(MediaType.application.json))
       assertEquals(body, Json.obj("status" -> Json.fromString("ok")))
+  }
+
+  test("GET /health tells caches not to store the response") {
+    app.run(Request[IO](Method.GET, uri"/health")).map { response =>
+      assertEquals(response.headers.get[`Cache-Control`], Some(`Cache-Control`(`no-store`)))
+    }
   }
 
   test("unmatched paths return 404") {

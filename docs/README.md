@@ -5,6 +5,7 @@ See the [Scala 3 code style guide](code-style.md) for when to use significant in
 ## What the server does today
 
 `GET /health` returns HTTP 200 with the content type `application/json`.
+It sends `Cache-Control: no-store` so clients and proxies check the server on each request.
 
 ```json
 {"status":"ok"}

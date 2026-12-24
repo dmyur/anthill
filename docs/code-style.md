@@ -24,7 +24,7 @@ object HealthRoutes:
   private val healthy = Json.obj("status" -> Json.fromString("ok"))
 
   val routes: HttpRoutes[IO] = HttpRoutes.of[IO]:
-    case GET -> Root / "health" => Ok(healthy)
+    case GET -> Root / "health" => Ok(healthy, `Cache-Control`(`no-store`))
 ```
 
 Braces can help distinguish a callback from the code that follows it. For example,
