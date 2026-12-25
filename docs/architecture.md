@@ -76,6 +76,25 @@ with `pure` or save an accepted change with `flatMap`. A repository and
 inside the persistence adapter. Keep that requirement local to the adapter
 unless the use case itself needs it.
 
+## Automated checks
+
+`make test` runs [ArchitectureSuite](../src/test/scala/agent/anthill/architecture/ArchitectureSuite.scala)
+against compiled production classes. Tests can use `IO` to exercise generic
+use cases. Rules for `domain` and `application` take effect as soon as those
+packages contain production code.
+
+- HTTP handlers cannot depend directly on persistence or inference adapters.
+- Domain and application code cannot depend on adapters, server configuration,
+  http4s, Ciris or JDBC.
+- Domain code cannot depend on the application, Cats Effect or the server's
+  logging libraries. ArchUnit also checks for calls to `Instant.now()`,
+  `System.currentTimeMillis()`, `System.nanoTime()` and `UUID.randomUUID()`.
+- Application code cannot depend directly on Cats Effect `IO` or its companion.
+
+ArchUnit checks dependencies visible in JVM bytecode. Reviewers still need to
+check domain determinism and whether each use case requests the smallest set
+of capabilities it needs.
+
 ## How an interview answer crosses the layers
 
 1. A Telegram or WhatsApp adapter verifies the delivery and translates the

@@ -80,7 +80,7 @@ previous run. Run `make check security` to reproduce both steps locally.
 | `make compile` | Compile server and test sources with strict warnings and WartRemover checks. |
 | `make lint` | Run `make compile` and check Scalafix rules without rewriting files. |
 | `make scalafix` | Apply configured Scalafix rewrites to server and test sources. |
-| `make test` | Run the MUnit Cats Effect suite and fail if no tests run. |
+| `make test` | Run MUnit tests, including [ArchUnit checks](docs/architecture.md#automated-checks), and fail if no tests run. |
 | `make build` | Package the server and build the `anthill:local` runtime image. |
 | `make smoke` | Verify the JSON startup event and HTTP 200 with a JSON media type on `/health` in an isolated container. |
 | `make check` or `make` | Check formatting, lint, test, build and smoke-test. |

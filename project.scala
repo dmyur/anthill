@@ -21,3 +21,4 @@
 //> using dep ch.qos.logback:logback-classic:1.6.10
 
 //> using test.dep org.typelevel::munit-cats-effect:2.2.1
+//> using test.dep com.tngtech.archunit:archunit:1.5.1
