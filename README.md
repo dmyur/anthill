@@ -15,7 +15,8 @@ share the same interview and matching logic.
 - Candidates will interact with the recruitment agent primarily through Telegram and WhatsApp.
 - Administrators and partners will have separate HTTP APIs and Model Context Protocol (MCP) endpoints.
 
-See the [project glossary](docs/glossary.md) and [HTTP routing plan](docs/http.md).
+See the [architecture guide](docs/architecture.md), [project glossary](docs/glossary.md)
+and [HTTP routing plan](docs/http.md).
 
 **Current status.** The server exposes only `GET /health`, which returns HTTP 200
 with the JSON body `{"status":"ok"}`. It makes no inference requests and requires no API keys.

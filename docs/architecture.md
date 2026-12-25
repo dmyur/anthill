@@ -1,0 +1,67 @@
+# Server architecture
+
+Anthill is a Scala 3 monolith with a shared domain model. Interviews, vacancies
+and matching depend on many of the same concepts. Organizing by layer keeps
+those rules together and lets several channels invoke the same use case.
+
+## Package layout
+
+Under `agent.anthill`, choose the layer first, then the business concept or
+integration. For example, an interview model belongs in `domain.interview` and
+the use case that records an answer belongs in `application.interview`.
+Use the singular package name `application`.
+
+| Package or entry point | Responsibility |
+| --- | --- |
+| `domain` | Model business concepts, enforce invariants and decide which state transitions are valid. |
+| `application` | Coordinate use cases and their effects. Define the interfaces each use case needs from external systems. |
+| `http` | Adapt HTTP requests, MCP calls and messaging webhooks to use cases. Translate results into protocol responses. |
+| `persistence` | Implement storage interfaces and map between stored data and domain values. |
+| `inference` | Implement inference interfaces and translate provider responses into values the application understands. |
+| `config` | Load and validate server settings. |
+| `Main` | Wire implementations together and manage the lifetime of server resources. |
+
+Today the server has `Main`, `config` and `http`. Add the remaining packages
+when their first implementation is needed. Mirror production package paths
+under `src/test/scala`.
+
+## Dependency direction
+
+The application depends on the domain. Inbound adapters call application use
+cases. Persistence and inference adapters implement interfaces defined by the
+application. This lets a use case request an interview by ID without importing
+a database driver. [Main](../src/main/scala/agent/anthill/Main.scala) supplies
+the concrete implementations.
+
+Keep the domain independent of the application, adapters and server configuration.
+Keep transport types, database rows and provider SDK types inside their adapters.
+See the [HTTP routing plan](http.md) for how the server exposes use cases.
+
+## Domain purity
+
+Domain code is pure and deterministic. The same inputs must produce the same
+result with no observable side effects. Represent state changes with immutable
+values and expected rejections with typed results such as `Either`.
+
+Domain code never reads a clock, generates random IDs, looks up environment
+variables, logs, performs I/O or starts fibers. Keep `IO`, `Resource` and other
+effect types out of domain signatures and implementations. When a rule needs
+the current time, the application reads the clock and passes an explicit instant
+to the rule. The same principle applies to generated IDs and model assessments.
+
+## How an interview answer crosses the layers
+
+1. A Telegram or WhatsApp adapter verifies the delivery and translates the
+   message into input for the same submit-answer use case.
+2. The application loads the interview through a repository interface and
+   passes the current state and proposed answer to the domain.
+3. The domain checks the answer against the interview rules. It returns either
+   a rejection or an updated interview.
+4. The application coordinates persistence of an accepted change and any
+   [safe operational logging](logging.md). The adapter presents the outcome
+   in the candidate's channel.
+
+Test a domain rule by supplying values and asserting the result directly.
+These tests need no effect runtime, database, network, wall clock or mocks.
+Test orchestration separately, for example by checking that the use case
+never saves a rejected change. Test each adapter against its external contract.

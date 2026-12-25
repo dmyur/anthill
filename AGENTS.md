@@ -26,13 +26,19 @@ the design with the developer.
 
 - Use the [project glossary](docs/glossary.md) for names in code, documentation
   and logs. Update it when we agree on new terminology.
+- Follow the [layer-first architecture](docs/architecture.md). Group packages by
+  layer, then by concept or integration. Use the singular `application` package.
+  Add packages only as implementations arrive.
 - Model domain concepts and rules explicitly. Use Scala types to express valid states
   and transitions wherever practical.
-- Keep interview and matching rules in the domain layer. Let the application layer
-  coordinate use cases and manage effects.
-- Keep HTTP, Telegram, MCP, and inference provider details in adapters. Translate
-  external data at the boundary so the domain stays independent of transport formats
-  and provider SDKs.
+- Keep `domain` pure and deterministic. Exclude `IO`, `Resource`, logging, database
+  queries, inference calls and hidden inputs such as clocks or randomness. Pass
+  required values explicitly. Test rules without an effect runtime or mocks.
+- Let `application` coordinate use cases and their effects. Define the interfaces
+  it needs there and implement them in adapters. Keep use cases independent of
+  delivery channels, database drivers and provider SDKs.
+- Translate external data at adapter boundaries. Keep HTTP, MCP, Telegram,
+  WhatsApp, database and inference provider details in their respective adapters.
 - Give each component a clear responsibility. Define small interfaces around the needs
   of their callers, and ensure implementations honor the same behavioral contract.
 - Follow the [logging guide](docs/logging.md) when adding events. Keep logging out
