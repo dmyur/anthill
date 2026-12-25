@@ -1,7 +1,8 @@
 # How Anthill works
 
 The [project glossary](glossary.md) defines the terms we use in code, documentation and logs.
-The [architecture guide](architecture.md) explains the package layout, dependency direction and domain purity rules.
+The [architecture guide](architecture.md) explains the package layout, dependency direction,
+domain purity, [effect strategy](architecture.md#effect-strategy) and [error handling](architecture.md#error-handling).
 See the [Scala 3 code style guide](code-style.md) for when to use significant indentation and braces.
 The [logging guide](logging.md) explains how to add structured events and protect user data.
 

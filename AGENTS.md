@@ -43,6 +43,10 @@ the design with the developer.
   Parameterize effectful use cases, repositories and inference interfaces by
   `F[_]`. Require only the capabilities each operation uses. Keep domain code
   free of effect parameters. Adapters may use concrete `IO`. Wire `IO` in `Main`.
+- Follow the [error handling rules](docs/architecture.md#error-handling).
+  Model expected errors locally with `Either` for domain operations and
+  `F[Either[...]]` for effectful use cases. Propagate unexpected failures
+  through the effect's error channel. Translate outcomes in adapters.
 - Translate external data at adapter boundaries. Keep HTTP, MCP, Telegram,
   WhatsApp, database and inference provider details in their respective adapters.
 - Give each component a clear responsibility. Define small interfaces around the needs

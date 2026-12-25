@@ -76,6 +76,27 @@ with `pure` or save an accepted change with `flatMap`. A repository and
 inside the persistence adapter. Keep that requirement local to the adapter
 unless the use case itself needs it.
 
+## Error handling
+
+Define expected errors alongside the operation that can return them. A local
+Scala 3 `enum` lets callers handle every case exhaustively. Avoid a server-wide
+error hierarchy that makes callers handle unrelated failures.
+
+| Layer | Responsibility |
+| --- | --- |
+| Domain | Return `Either[Rejection, A]` for a rule that can reject a proposed change. |
+| Application | Return `F[Either[UseCaseError, A]]` for an effectful use case with expected failures. Include the relevant domain rejection in the use case's error type. |
+| Adapter | Translate each expected error into a response appropriate to the protocol and audience. Keep HTTP status codes and user-facing messages here. |
+
+For example, a profile update could return a typed error if the profile is
+missing or the domain rejects the proposed preferences. If the database is
+unreachable, the lookup failed before it could establish whether the profile
+exists. Propagate that unexpected failure through the effect's error channel.
+
+At the boundary that handles an unexpected failure, [log it once](logging.md#choose-a-level)
+using safe fields and give the caller a generic response. Keep exception
+messages and stack traces private.
+
 ## Automated checks
 
 `make test` runs [ArchitectureSuite](../src/test/scala/agent/anthill/architecture/ArchitectureSuite.scala)
