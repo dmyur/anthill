@@ -42,8 +42,8 @@ in separate fields so the event name stays stable.
 | `server.started` | Ember has bound the HTTP port. |
 | `server.stopping` | The running server has begun shutting down. Resource cleanup may still be in progress. |
 
-Use the most specific subject for future events. For example, `interview.started`
-would describe one interview, `http.request.completed` one request and
+Use the most specific subject for future events. For example, `conversation.started`
+would describe one conversation, `http.request.completed` one request and
 `inference.request.failed` one failed call to a provider.
 
 ## Add a log to a component
@@ -99,7 +99,8 @@ same error propagates. Keep routine health probes quiet.
 - Allow only reviewed fields, such as event names, counts, durations and opaque
   operation IDs. Use a fresh correlation ID that carries no personal information.
 - Never log credentials, authorization headers, personal information, résumés,
-  interview content, prompts or model responses. This applies at every level.
+  profile details, conversation content, prompts or model responses. This applies
+  at every level.
 - Keep raw requests, configuration objects and untrusted strings out of messages
   and fields. Exception messages and stack traces can contain the same data.
   Use a safe error category when a throwable may expose sensitive values.

@@ -1,18 +1,19 @@
 # Anthill
 
 Anthill will help job seekers find relevant vacancies and recruiting agencies.
-Its recruitment agent will interview people about their experience, skills and
-preferences and use their answers to suggest matches.
+Through conversation, the agent will gather information about a candidate's
+experience, skills and preferences to suggest matches. Users will be able to
+manage their own candidate profile and help friends or relatives manage theirs.
 
 ## Architecture and planned channels
 
 The Anthill server is a Scala 3 monolith. The agent will use Cats Effect fibers to
-manage concurrent interviews and support multiple inference providers. All channels will
-share the same interview and matching logic.
+manage concurrent conversations and support multiple inference providers. All
+channels will share the same profile management and matching logic.
 
 - [Partners](docs/glossary.md#partners-and-employers) will publish and manage vacancies
   through a single-page web client and a React Native mobile client built with Expo.
-- Candidates will interact with the recruitment agent primarily through Telegram and WhatsApp.
+- Users will interact with the agent primarily through Telegram and WhatsApp.
 - Administrators and partners will have separate HTTP APIs and Model Context Protocol (MCP) endpoints.
 
 See the [architecture guide](docs/architecture.md), [project glossary](docs/glossary.md)

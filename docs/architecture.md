@@ -1,14 +1,14 @@
 # Server architecture
 
-Anthill is a Scala 3 monolith with a shared domain model. Interviews, vacancies
-and matching depend on many of the same concepts. Organizing by layer keeps
-those rules together and lets several channels invoke the same use case.
+Anthill is a Scala 3 monolith with a shared domain model. Matching draws on
+candidate profiles and vacancies. Organizing by layer keeps business rules
+together and lets several channels invoke the same use case.
 
 ## Package layout
 
 Under `agent.anthill`, choose the layer first, then the business concept or
-integration. For example, an interview model belongs in `domain.interview` and
-the use case that records an answer belongs in `application.interview`.
+integration. For example, rules for job preferences could live in `domain.profile`
+and the use case that updates them in `application.profile`.
 Use the singular package name `application`.
 
 | Package or entry point | Responsibility |
@@ -29,7 +29,7 @@ under `src/test/scala`.
 
 The application depends on the domain. Inbound adapters call application use
 cases. Persistence and inference adapters implement interfaces defined by the
-application. This lets a use case request an interview by ID without importing
+application. This lets a use case load a candidate profile by ID without importing
 a database driver. [Main](../src/main/scala/agent/anthill/Main.scala) supplies
 the concrete implementations.
 
@@ -59,7 +59,7 @@ and `Main` chooses Cats Effect `IO` when it builds the running server.
 | Domain | Pure Scala values and functions. No effect parameter. |
 | Application use cases | Use `F[_]` for effectful operations. Require only the capabilities each use case uses. |
 | Repository and inference interfaces | Parameterize the interface by `F[_]`. Returning an `F[A]` alone requires no type class constraint. |
-| HTTP, persistence and inference adapters | Use concrete `IO` where convenient. An `IO` implementation can satisfy an interface such as `InterviewRepository[IO]`. |
+| HTTP, persistence and inference adapters | Use concrete `IO` where convenient. An `IO` implementation can satisfy an interface such as `ProfileRepository[IO]`. |
 | `Main` | Choose `IO` for the use cases, supply their dependencies and manage resources. |
 
 ### Choosing the smallest constraint
@@ -70,7 +70,7 @@ requires `Functor[F]`. Sequencing dependent effects with `flatMap` requires
 Request specific capabilities such as `Clock[F]` or `LoggerFactory[F]` where
 needed. See the [logging example](logging.md#add-a-log-to-a-component).
 
-For example, a submit-answer use case can load an interview, return a rejection
+For example, a use case can load a profile, return a rejection
 with `pure` or save an accepted change with `flatMap`. A repository and
 `Monad[F]` suffice for those steps. The database driver may require `Async`
 inside the persistence adapter. Keep that requirement local to the adapter
@@ -95,17 +95,20 @@ ArchUnit checks dependencies visible in JVM bytecode. Reviewers still need to
 check domain determinism and whether each use case requests the smallest set
 of capabilities it needs.
 
-## How an interview answer crosses the layers
+## Example of a profile update
 
-1. A Telegram or WhatsApp adapter verifies the delivery and translates the
-   message into input for the same submit-answer use case.
-2. The application loads the interview through a repository interface and
-   passes the current state and proposed answer to the domain.
-3. The domain checks the answer against the interview rules. It returns either
-   a rejection or an updated interview.
-4. The application coordinates persistence of an accepted change and any
+Suppose a user wants to update a relative's job preferences. The same user
+may be discussing their own job search in another [conversation](glossary.md#users-conversations-and-profiles).
+
+1. A Telegram or WhatsApp adapter verifies the delivery and passes the user's
+   request and conversation context to the application.
+2. The use case identifies the intended profile and checks whether the user
+   may update it. It loads the profile through a repository interface.
+3. The domain evaluates the proposed preferences and returns either a
+   rejection or an updated profile.
+4. The application saves an accepted change and coordinates any
    [safe operational logging](logging.md). The adapter presents the outcome
-   in the candidate's channel.
+   in the conversation where the request originated.
 
 Test a domain rule by supplying values and asserting the result directly.
 These tests need no effect runtime, database, network, wall clock or mocks.

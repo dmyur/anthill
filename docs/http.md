@@ -17,7 +17,7 @@ by provider because each provider defines its own verification and payload forma
 | --- | --- | --- |
 | Anthill administrators | `/admin/api/v1`, `/admin/mcp` | Operate the platform through an API or an authorized MCP client. |
 | [Partners](glossary.md#partners-and-employers) | `/partner/api/v1`, `/partner/mcp` | Publish and manage vacancies through the web or mobile client, or through MCP tools. |
-| Telegram | `/webhooks/telegram` | Receive bot updates, including candidate messages and button interactions. |
+| Telegram | `/webhooks/telegram` | Receive bot updates, including user messages and button interactions. |
 | WhatsApp | `/webhooks/whatsapp` | Verify the subscription and receive notifications such as messages and delivery statuses. |
 
 ## Adding a route group
@@ -31,9 +31,11 @@ Keep the MCP endpoint for each audience separate from the versioned HTTP API.
 Give each endpoint its own allowed tools and verify that credentials are intended
 for that audience.
 
-For candidates, Telegram and WhatsApp are channels. Each webhook adapter verifies
-the sender, handles repeat deliveries and translates incoming messages into the
-same interview use cases. Keep provider payloads out of the domain.
+Telegram and WhatsApp are channels. Each webhook adapter verifies the sender,
+handles repeat deliveries and translates messages into input for shared use
+cases. Keep provider payloads out of the domain. A sender may manage several
+[candidate profiles](glossary.md#users-conversations-and-profiles), so the
+sender's identity alone cannot determine which profile to update.
 
 [Telegram](https://core.telegram.org/bots/api#setwebhook) calls the delivery
 mechanism a webhook. A [callback query](https://core.telegram.org/bots/api#callbackquery)

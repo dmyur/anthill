@@ -26,6 +26,8 @@ the design with the developer.
 
 - Use the [project glossary](docs/glossary.md) for names in code, documentation
   and logs. Update it when we agree on new terminology.
+- Distinguish the user from the candidate whose profile they manage. A user
+  can manage several profiles and have concurrent conversations across channels.
 - Follow the [layer-first architecture](docs/architecture.md). Group packages by
   layer, then by concept or integration. Use the singular `application` package.
   Add packages only as implementations arrive.
@@ -46,7 +48,8 @@ the design with the developer.
 - Give each component a clear responsibility. Define small interfaces around the needs
   of their callers, and ensure implementations honor the same behavioral contract.
 - Follow the [logging guide](docs/logging.md) when adding events. Keep logging out
-  of pure domain logic and keep credentials, personal data and interviews out of logs.
+  of pure domain logic and keep credentials, personal data, profile details and
+  conversation content out of logs.
 
 ## Write idiomatic Scala 3
 
