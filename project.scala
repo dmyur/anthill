@@ -1,7 +1,13 @@
 //> using scala 3.10.1
 //> using jvm system
 //> using resourceDir src/main/resources
-//> using options -deprecation -feature -unchecked -Wunused:all -Wvalue-discard -Werror
+//> using options -deprecation -feature -unchecked -Wunused:all -Wvalue-discard -Wnonunit-statement -Werror
+
+//> using plugin org.wartremover:::wartremover:3.6.3
+//> using options -P:wartremover:traverser:org.wartremover.warts.OptionPartial
+//> using options -P:wartremover:traverser:org.wartremover.warts.TryPartial
+//> using options -P:wartremover:traverser:org.wartremover.warts.ThreadSleep
+//> using options -P:wartremover:traverser:org.wartremover.warts.AsInstanceOf
 
 //> using dep org.typelevel::cats-effect:3.7.1
 //> using dep co.fs2::fs2-core:3.16.0

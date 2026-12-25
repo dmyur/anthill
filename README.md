@@ -77,7 +77,7 @@ previous run. Run `make check security` to reproduce both steps locally.
 | `make tools` | Build the Scala CLI development image. |
 | `make fmt` | Format Scala code with Scalafmt. |
 | `make fmt-check` | Fail if any Scala files need formatting. |
-| `make compile` | Compile server and test sources with strict warnings, including unused code and discarded values. |
+| `make compile` | Compile server and test sources with strict warnings and WartRemover checks. |
 | `make lint` | Run `make compile` and check Scalafix rules without rewriting files. |
 | `make scalafix` | Apply configured Scalafix rewrites to server and test sources. |
 | `make test` | Run the MUnit Cats Effect suite and fail if no tests run. |
@@ -87,10 +87,15 @@ previous run. Run `make check security` to reproduce both steps locally.
 | `make precommit` | Apply formatting, then run `make check`. |
 | `make security` | Scan the packaged image and resolved runtime dependencies with Trivy. |
 
+Compiler warnings fail the build. In particular, `-Wnonunit-statement` catches
+discarded expressions such as a call returning `IO[Unit]` that was left out of
+an effect sequence. WartRemover rejects `Option.get`, `Try.get`, `Thread.sleep`
+and `asInstanceOf` in server and test sources.
+
 Scalafix 0.14.10 runs through Scala CLI’s experimental `fix` command in Docker.
 The rule list in
 [`.scalafix.conf`](.scalafix.conf) is intentionally empty, so `No rules requested to run`
-is expected. Compiler warnings still fail the build. As we add rules, `make lint`,
+is expected. As we add rules, `make lint`,
 `make check`, `make precommit` and CI will check them automatically. Only
 `make scalafix` applies Scalafix rewrites.
 
