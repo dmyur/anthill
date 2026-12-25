@@ -49,6 +49,33 @@ effect types out of domain signatures and implementations. When a rule needs
 the current time, the application reads the clock and passes an explicit instant
 to the rule. The same principle applies to generated IDs and model assessments.
 
+## Effect strategy
+
+Anthill uses a hybrid approach. Use cases describe the capabilities they need,
+and `Main` chooses Cats Effect `IO` when it builds the running server.
+
+| Where | Effect choice |
+| --- | --- |
+| Domain | Pure Scala values and functions. No effect parameter. |
+| Application use cases | Use `F[_]` for effectful operations. Require only the capabilities each use case uses. |
+| Repository and inference interfaces | Parameterize the interface by `F[_]`. Returning an `F[A]` alone requires no type class constraint. |
+| HTTP, persistence and inference adapters | Use concrete `IO` where convenient. An `IO` implementation can satisfy an interface such as `InterviewRepository[IO]`. |
+| `Main` | Choose `IO` for the use cases, supply their dependencies and manage resources. |
+
+### Choosing the smallest constraint
+
+Start with the operations in the use case. Transforming a result with `map`
+requires `Functor[F]`. Sequencing dependent effects with `flatMap` requires
+`FlatMap[F]`. If a branch also needs `pure` to return a value, use `Monad[F]`.
+Request specific capabilities such as `Clock[F]` or `LoggerFactory[F]` where
+needed. See the [logging example](logging.md#add-a-log-to-a-component).
+
+For example, a submit-answer use case can load an interview, return a rejection
+with `pure` or save an accepted change with `flatMap`. A repository and
+`Monad[F]` suffice for those steps. The database driver may require `Async`
+inside the persistence adapter. Keep that requirement local to the adapter
+unless the use case itself needs it.
+
 ## How an interview answer crosses the layers
 
 1. A Telegram or WhatsApp adapter verifies the delivery and translates the
@@ -64,4 +91,8 @@ to the rule. The same principle applies to generated IDs and model assessments.
 Test a domain rule by supplying values and asserting the result directly.
 These tests need no effect runtime, database, network, wall clock or mocks.
 Test orchestration separately, for example by checking that the use case
-never saves a rejected change. Test each adapter against its external contract.
+never saves a rejected change. A fake repository can record writes using
+`State` for a pure simulation or `Ref[IO, ...]` for a test running in `IO`.
+The chosen effect must support every capability the use case requires. Use
+`IO` to exercise fiber cancellation, concurrency and resource cleanup.
+Test each adapter against its external contract.

@@ -50,23 +50,26 @@ would describe one interview, `http.request.completed` one request and
 
 1. Log at an application or adapter boundary where you know the outcome. Keep
    domain models and pure business rules free of logging.
-2. Reuse the `LoggerFactory[IO]` that [Main](../src/main/scala/agent/anthill/Main.scala)
-   creates with `Slf4jFactory.create[IO]`. Accept it with `using` and obtain a named
-   logger once per component. Use log4cats directly. Keep backend setup in Main
-   and Logback configuration in the resource file.
+2. Accept `LoggerFactory[F]` with `using` and obtain a named logger once per
+   component. [Main](../src/main/scala/agent/anthill/Main.scala) supplies the
+   concrete factory with `Slf4jFactory.create[IO]`. Use log4cats directly and
+   keep Logback configuration in the resource file.
 3. Give the event a stable name and a short message. Pass searchable values as
-   fields. Compose the resulting `IO[Unit]` with the operation it describes.
+   fields. Compose the resulting `F[Unit]` with the operation it describes.
 
 For example, a future worker could record completion after its work succeeds.
+Following the [effect strategy](architecture.md#effect-strategy), the worker
+needs only `FlatMap[F]` to sequence the two actions and a factory for logging.
 
 ```scala
-import cats.effect.IO
+import cats.FlatMap
+import cats.syntax.flatMap.*
 import org.typelevel.log4cats.LoggerFactory
 
-final class VacancySync(using LoggerFactory[IO]):
-  private val logger = LoggerFactory[IO].getLogger
+final class VacancySync[F[_]: FlatMap](using LoggerFactory[F]):
+  private val logger = LoggerFactory[F].getLogger
 
-  def run(sync: IO[Int]): IO[Unit] =
+  def run(sync: F[Int]): F[Unit] =
     sync.flatMap: count =>
       logger.info(Map("event" -> "vacancy.sync.completed", "count" -> count.toString))(
         "Vacancy sync completed"

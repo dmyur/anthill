@@ -37,6 +37,10 @@ the design with the developer.
 - Let `application` coordinate use cases and their effects. Define the interfaces
   it needs there and implement them in adapters. Keep use cases independent of
   delivery channels, database drivers and provider SDKs.
+- Follow the [hybrid effect strategy](docs/architecture.md#effect-strategy).
+  Parameterize effectful use cases, repositories and inference interfaces by
+  `F[_]`. Require only the capabilities each operation uses. Keep domain code
+  free of effect parameters. Adapters may use concrete `IO`. Wire `IO` in `Main`.
 - Translate external data at adapter boundaries. Keep HTTP, MCP, Telegram,
   WhatsApp, database and inference provider details in their respective adapters.
 - Give each component a clear responsibility. Define small interfaces around the needs
