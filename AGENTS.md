@@ -71,6 +71,10 @@ images by digest and run `make check security` after updating them.
 
 Treat `git log` as project documentation. Keep the history of `main` linear.
 
+- Review [dependency updates](docs/dependencies.md) with Codex during a working
+  session. Check the latest PR revision, release notes, compatibility, security
+  and CI results. Squash a safe update into one descriptive commit. Leave
+  uncertain changes open for discussion. Keep unattended merging disabled.
 - Make each commit a focused, self-contained change.
 - Explain what changed and why so readers can follow the project's evolution.
 - Run `make precommit` before committing and review any formatting changes.

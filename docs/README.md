@@ -59,5 +59,5 @@ The runtime uses the corresponding JRE image and runs as UID and GID 10001.
 The Make targets drop Linux capabilities, prevent privilege escalation, and use a read-only
 root filesystem with temporary storage at `/tmp`.
 
-When updating the toolchain, check current stable releases, refresh the image digests and Scala CLI
-artifact checksum, and run `make check security`. The pins make updates deliberate and need periodic review.
+The [dependency review guide](dependencies.md) covers daily update checks,
+verification of pinned images and artifacts, and how to merge a safe update.

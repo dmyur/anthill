@@ -73,6 +73,10 @@ Neither command stages files or creates a commit.
 on every pull request and push to `main`. A new commit on a pull request cancels its
 previous run. Run `make check security` to reproduce both steps locally.
 
+The [daily dependency workflow](.github/workflows/dependencies.yml) checks for
+updates and scans the runtime even when the code has not changed. See the
+[dependency review guide](docs/dependencies.md) for coverage and merge policy.
+
 | Command | What it does |
 | --- | --- |
 | `make tools` | Build the Scala CLI development image. |
@@ -87,6 +91,7 @@ previous run. Run `make check security` to reproduce both steps locally.
 | `make check` or `make` | Check formatting, lint, test, build and smoke-test. |
 | `make precommit` | Apply formatting, then run `make check`. |
 | `make security` | Scan the packaged image and resolved runtime dependencies with Trivy. |
+| `make renovate-check` | Validate Renovate's configuration in Docker without a GitHub token. |
 
 Compiler warnings fail the build. In particular, `-Wnonunit-statement` catches
 discarded expressions such as a call returning `IO[Unit]` that was left out of

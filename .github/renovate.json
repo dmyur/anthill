@@ -1,0 +1,81 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "enabledManagers": ["custom.regex", "dockerfile", "scalafmt"],
+  "automerge": false,
+  "ignoreUnstable": true,
+  "pinDigests": true,
+  "dependencyDashboard": { "enabled": false },
+  "rebaseWhen": "behind-base-branch",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^project\\.scala$/"],
+      "matchStrings": ["//> using scala (?<currentValue>[^\\s]+)"],
+      "depNameTemplate": "org.scala-lang:scala3-compiler_3",
+      "datasourceTemplate": "maven"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^project\\.scala$/"],
+      "matchStrings": ["//> using (?:test\\.)?dep (?<group>[^:\\s]+):(?<scala>:)?(?<artifact>[^:\\s]+):(?<currentValue>[^\\s]+)"],
+      "depNameTemplate": "{{group}}:{{artifact}}{{#if scala}}_3{{/if}}",
+      "datasourceTemplate": "maven"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^project\\.scala$/"],
+      "matchStringsStrategy": "combination",
+      "matchStrings": [
+        "//> using scala (?<compiler>[^\\s]+)",
+        "//> using plugin org\\.wartremover:::wartremover:(?<currentValue>[^\\s]+)"
+      ],
+      "depNameTemplate": "org.wartremover:wartremover_{{compiler}}",
+      "datasourceTemplate": "maven"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^Dockerfile$/"],
+      "matchStrings": ["cliBootstrapped/(?<currentValue>[0-9.]+)/cliBootstrapped-[0-9.]+\\.jar"],
+      "depNameTemplate": "org.virtuslab.scala-cli:cliBootstrapped",
+      "datasourceTemplate": "maven",
+      "autoReplaceStringTemplate": "cliBootstrapped/{{newValue}}/cliBootstrapped-{{newValue}}.jar"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^Makefile$/"],
+      "matchStrings": ["--scalafix-version (?<currentValue>[^\\s]+)"],
+      "depNameTemplate": "scalacenter/scalafix",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^Makefile$/"],
+      "matchStrings": ["(?:TRIVY|RENOVATE)_IMAGE := (?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})"],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchDatasources": ["maven"],
+      "allowedVersions": "/^[0-9]+\\.[0-9]+\\.[0-9]+$/"
+    },
+    {
+      "matchPackageNames": ["org.http4s:*"],
+      "groupName": "http4s"
+    },
+    {
+      "matchPackageNames": ["eclipse-temurin"],
+      "groupName": "Temurin UBI images"
+    },
+    {
+      "matchPackageNames": ["org.virtuslab.scala-cli:cliBootstrapped"],
+      "postUpgradeTasks": {
+        "commands": ["bash /opt/refresh-scala-cli.sh"],
+        "fileFilters": ["Dockerfile"]
+      }
+    }
+  ]
+}

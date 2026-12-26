@@ -15,6 +15,7 @@ SCALAFIX := $(SCALA) --power fix . --server=false --built-in=false \
 	--scalafix-version 0.14.10 --scalafix-conf /app/.scalafix.conf \
 	--scalafix-arg=--sourceroot=/app
 SERVER := docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges
+RENOVATE_IMAGE := ghcr.io/renovatebot/renovate:45.54.5@sha256:892ffff476897ed2be801075112ee9347e46a230eccdbb29c41028f795c45697
 TRIVY_IMAGE := aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
 TRIVY := docker run --rm $(TRIVY_ARGS) -v anthill-trivy:/root/.cache/trivy \
 	-v "$$scan:/scan:ro" $(TRIVY_IMAGE)
@@ -22,7 +23,7 @@ VULN_FLAGS := --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-c
 	--no-progress --db-repository ghcr.io/aquasecurity/trivy-db:2 \
 	--java-db-repository ghcr.io/aquasecurity/trivy-java-db:1
 
-.PHONY: tools fmt fmt-check compile scalafix lint test build run health smoke security check precommit
+.PHONY: tools fmt fmt-check compile scalafix lint test build run health smoke security check precommit renovate-check renovate
 tools:
 	docker build --target tools -t $(TOOLS) .
 
@@ -94,3 +95,18 @@ security: tools build
 check: fmt-check lint test smoke
 
 precommit: fmt check
+
+renovate-check:
+	docker run --rm --network none --user "$$(id -u):$$(id -g)" -e HOME=/tmp \
+		-v "$(CURDIR)/.github/renovate.json:/tmp/renovate.json:ro" $(RENOVATE_IMAGE) \
+		renovate-config-validator --strict --no-global /tmp/renovate.json
+
+# Only the daily workflow receives a write token. Allow one fixed, read-only helper.
+renovate:
+	@test -n "$$RENOVATE_TOKEN" && test "$$GITHUB_REF" = refs/heads/main
+	docker run --rm -e RENOVATE_TOKEN \
+		-v "$(CURDIR)/.github/refresh-scala-cli.sh:/opt/refresh-scala-cli.sh:ro" \
+		-e 'RENOVATE_ALLOWED_COMMANDS=^bash /opt/refresh-scala-cli\.sh$$' \
+		-e 'RENOVATE_USERNAME=github-actions[bot]' \
+		-e 'RENOVATE_GIT_AUTHOR=github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>' \
+		$(RENOVATE_IMAGE) renovate --onboarding=false --require-config=required dmyur/anthill

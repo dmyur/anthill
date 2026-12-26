@@ -1,0 +1,48 @@
+name: Dependencies
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/dependencies.yml
+      - .github/renovate.json
+      - .github/refresh-scala-cli.sh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-maintenance
+
+jobs:
+  scan:
+    name: Scan the current runtime
+    # CI already scans each push to main.
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make security
+
+  renovate:
+    name: Propose dependency updates
+    if: github.repository == 'dmyur/anthill' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make renovate-check
+      - run: make renovate
+        env:
+          RENOVATE_TOKEN: ${{ github.token }}
